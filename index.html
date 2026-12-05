@@ -115,10 +115,23 @@ body.lock .addx,body.lock #fin,body.lock #clr{display:none}
 .lk{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--okbg);border:1px solid var(--ok);border-radius:16px;padding:12px 14px;margin-bottom:12px}.lk div{display:flex;flex-direction:column;gap:2px}.lk b{font-size:16px}.lk span{font-size:13px;color:var(--muted)}.lk .btn{width:auto;padding:0 20px;margin:0;flex:none}
 .nwb[aria-pressed=true]{background:rgba(234,179,8,.22);border-color:#eab308;color:var(--text)}#dl{margin-left:8px}.dlt{display:block;color:#eab308;font-weight:700;font-size:11px}
 .wchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.wchips button{height:38px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);font-size:13px;font-weight:600;font-family:inherit;cursor:pointer}.wchips button[aria-pressed=true]{background:rgba(234,179,8,.25);border-color:#eab308}
+#hm{display:none}body.home:not(.prog) #hm{display:block}body.home header,body.home #mt{display:none}
+.hrow{display:flex;align-items:center;justify-content:space-between}.back{border:0;background:none;color:var(--acc);font-size:17px;font-weight:700;font-family:inherit;padding:6px 4px;cursor:pointer}
+.dc{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px;color:var(--text);font-family:inherit;cursor:pointer}
+.dc .dm{flex:1;min-width:0}.dc .ti{font-size:18px;font-weight:700;line-height:1.25}.dc .su{font-size:13px;color:var(--muted);margin-top:4px}
+.dc .st{flex:none;font-size:14px;font-weight:700;color:var(--muted);text-align:right}.dc.hoy{border-color:var(--acc)}.dc.done{background:var(--okbg);border-color:var(--ok)}.dc.done .st{color:var(--ok)}
+.dc .mb2{height:6px;border-radius:3px;background:var(--line);margin-top:10px;overflow:hidden}.dc .mb2 i{display:block;height:100%;background:#22c55e;border-radius:3px}
+body.lock:not(.prog):not(.home){--bg:#dae6de;--card:#f1f6f2;--line:#b9cfc0;--okbg:#cfe3d6;--ok:#2f7a55}
+@media (prefers-color-scheme:dark){body.lock:not(.prog):not(.home){--bg:#0b1812;--card:#112419;--line:#1f3b2b;--okbg:#10301f;--ok:#2f9e6a}}
 </style>
 </head>
-<body>
-<header><div class="wrap"><div class="nwrow"><button class="nwb" id="nw">Nueva semana</button><button class="nwb" id="dl" aria-pressed="false">Semana de descarga</button><span id="cl" role="status" style="font-size:12px;color:var(--muted);margin-left:10px;align-self:center"></span></div><nav class="tabs" id="tabs" aria-label="Días"></nav><div class="bar"><i id="bar"></i></div></div></header>
+<body class="home">
+<header><div class="wrap"><div class="hrow"><button class="back" id="back">‹ Inicio</button><span id="cl" role="status" style="font-size:12px;color:var(--muted)"></span></div><div class="bar"><i id="bar"></i></div></div></header>
+<main class="wrap" id="hm"><h1>Mi rutina</h1><p class="sub"><span id="hs"></span></p><div id="hl"></div><div class="nwrow" style="margin-top:6px"><button class="nwb" id="nw">Nueva semana</button><button class="nwb" id="dl" aria-pressed="false">Semana de descarga</button></div><details style="margin-top:14px"><summary>Copia de seguridad</summary>
+<p>Tus datos se guardan en tu cuenta de Google (Firebase) y también en este móvil. Aun así, puedes generar el texto y guardarlo en Notas; pégalo aquí para restaurarlo.</p>
+<textarea id="bk" rows="4" aria-label="Datos"></textarea>
+<div class="row"><button class="btn sec" id="gen">Generar</button><button class="btn sec" id="rest">Restaurar</button></div>
+<p id="msg" role="status"></p></details></main>
 <main class="wrap" id="mt">
 <h1 id="title"></h1>
 <p class="sub"><span id="pg"></span><span id="dt"></span></p>
@@ -127,11 +140,7 @@ body.lock .addx,body.lock #fin,body.lock #clr{display:none}
 <div id="rec"></div>
 <button class="btn" id="fin">Terminar sesión</button>
 <button class="btn sec" id="clr" style="margin-top:10px">Vaciar lo escrito</button>
-<details style="margin-top:14px"><summary>Copia de seguridad</summary>
-<p>Tus datos se guardan en tu cuenta de Google (Firebase) y también en este móvil. Aun así, puedes generar el texto y guardarlo en Notas; pégalo aquí para restaurarlo.</p>
-<textarea id="bk" rows="4" aria-label="Datos"></textarea>
-<div class="row"><button class="btn sec" id="gen">Generar</button><button class="btn sec" id="rest">Restaurar</button></div>
-<p id="msg" role="status"></p></details>
+
 </main>
 <script>
 // [nombre, series, repeticiones, RIR]
@@ -158,6 +167,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}try{w
 var $=function(i){return document.getElementById(i)};
 var main=$('main'),fin=$('fin'),armed=false,tm;
 function fromHash(){var h=location.hash.slice(1);if(R.some(function(x){return x.id===h}))return h;var w=new Date().getDay();return w===6?'extra':(R[w-1]?R[w-1].id:'lunes');}
+try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
 var cur=fromHash(),E=null;
 function day(){return R.filter(function(x){return x.id===cur})[0];}
 function getSet(i,j){var dr=S.draft[cur]||(S.draft[cur]={});var a=dr[i]||(dr[i]=[]);return a[j]||(a[j]={});}
@@ -206,10 +216,21 @@ function lastISO(id){var m='',pre=id+'-';
  var t=S.dates[id];if(t){var q=t.split('/');if(q.length===3){var v=q[2]+'-'+p2(+q[1])+'-'+p2(+q[0]);if(v>m)m=v;}}
  return m;}
 function doneThisWeek(id){var l=lastISO(id);return !!l&&l>=weekStart();}
+var DN={lunes:'Pecho, hombro y tríceps 1',martes:'Espalda y bíceps 1',miercoles:'Pierna 1',jueves:'Pecho, hombro y tríceps 2',viernes:'Espalda y bíceps 2',extra:'Pierna 2 (opcional)'};
+function renderHome(){
+ var dn=0,tot=0,td=new Date().getDay(),hoy=td===6?'extra':(R[td-1]?R[td-1].id:'');
+ $('hl').innerHTML=R.map(function(x){
+  var done=!!S.wk[x.id];if(x.id!=='extra'){tot++;if(done)dn++;}
+  var t=0,n=0,nex=0;exs(x).forEach(function(e,i){if(hid(x,i))return;nex++;var m=nsOf(x,i,e);t+=m;var a=(S.draft[x.id]||{})[i]||[];for(var j=0;j<m;j++)if(a[j]&&a[j].d)n++;});
+  var st=done?'Hecho ✓':(n?n+' de '+t+' series':'›'),bar=(!done&&n)?'<div class="mb2"><i style="width:'+(t?n/t*100:0)+'%"></i></div>':'';
+  return '<button class="dc'+(done?' done':'')+(x.id===hoy?' hoy':'')+'" data-id="'+x.id+'"><div class="dm"><div class="ti">'+DN[x.id]+'</div><div class="su">'+x.t.split(':')[0]+(x.id===hoy?' · Hoy':'')+' · '+nex+' ejercicios'+(S.dates[x.id]?' · Última: '+S.dates[x.id]:'')+'</div>'+bar+'</div><div class="st">'+st+'</div></button>';}).join('');
+ $('hs').textContent=dn+' de '+tot+' días hechos esta semana';}
+function goHome(){clR();document.body.classList.add('home');try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}render();window.scrollTo(0,0);}
+function openDay(id){clR();cur=id;E=null;document.body.classList.remove('home');try{location.hash=id;}catch(x){}render();window.scrollTo(0,0);}
 function render(){
  var d=day();
- $('tabs').innerHTML=R.map(function(x){var dn=!!S.wk[x.id];return '<button class="tab'+(dn?' done':'')+'" data-id="'+x.id+'" aria-current="'+(x.id===cur)+'">'+x.tab+(dn?' ✓':'')+'</button>'}).join('');
- $('title').textContent=d.t;
+ renderHome();
+ $('title').textContent=DN[d.id]||d.t;
  $('dt').textContent=S.dates[d.id]?'Última sesión: '+S.dates[d.id]:'Sin sesiones guardadas';
  dlUI();var lk=!!S.wk[d.id];document.body.classList.toggle('lock',lk);
  if(lk){main.innerHTML=lockView(d);$('rec').innerHTML='';$('pg').textContent='Día completado';$('bar').style.width='100%';$('bar').parentNode.classList.add('full');return;}
@@ -261,8 +282,9 @@ main.addEventListener('click',function(e){var b=e.target.closest('[data-act="m"]
  if(b.dataset.act==='p'){if(c<10)c++;}else if(c>1){c--;var a=(S.draft[d.id]||{})[i];if(a&&a.length>c)a.length=c;}
  S.ns[d.id+'-'+i]=c;save();render();});
 main.addEventListener('click',function(e){var b=e.target.closest('[data-act="d"]');if(!b)return;var s=getSet(+b.dataset.i,+b.dataset.j);s.d=!s.d;b.closest('.set').classList.toggle('ok',!!s.d);b.closest('.set').querySelectorAll('input,.fb').forEach(function(o){o.disabled=!!s.d;});save();prog();});
-$('tabs').addEventListener('click',function(e){var b=e.target.closest('.tab');if(!b)return;clR();cur=b.dataset.id;E=null;try{location.hash=cur;}catch(x){}render();window.scrollTo(0,0);});
-window.addEventListener('hashchange',function(){var n=fromHash();if(n!==cur){cur=n;render();}});
+$('hl').addEventListener('click',function(e){var b=e.target.closest('.dc');if(b)openDay(b.dataset.id);});
+$('back').onclick=goHome;
+window.addEventListener('hashchange',function(){var h=location.hash.slice(1);if(R.some(function(x){return x.id===h})){cur=h;document.body.classList.remove('home');}else document.body.classList.add('home');render();});
 $('dl').onclick=function(){var w=weekStart();if(S.dl[w])delete S.dl[w];else S.dl[w]=1;save();render();if(document.body.classList.contains('prog'))window.renderProg();};
 fin.onclick=function(){
  if(!armed){armed=true;fin.classList.add('arm');fin.textContent='Toca otra vez para guardar y vaciar';tm=setTimeout(rearm,4000);return;}
@@ -339,7 +361,7 @@ $('pgr').addEventListener('click',function(e){var wb=e.target.closest('[data-w]'
  if(!i||c.dataset.sel===i){delete c.dataset.sel;c.querySelectorAll('.on').forEach(function(x){x.classList.remove('on');});return;}
  c.dataset.sel=i;c.querySelectorAll('[data-i]').forEach(function(x){x.classList.toggle('on',x.dataset.i===i);});});
 function show(p){document.body.classList.toggle('prog',p);$('b1').setAttribute('aria-current',!p);$('b2').setAttribute('aria-current',p);if(p)window.renderProg();window.scrollTo(0,0);}
-$('b1').onclick=function(){show(false);};$('b2').onclick=function(){show(true);};
+$('b1').onclick=function(){if(document.body.classList.contains('prog'))show(false);else goHome();};$('b2').onclick=function(){show(true);};
 })();
 </script>
 <div id="ov"><h1>Mi rutina</h1><p id="ovm" class="sub" style="justify-content:center">Conectando…</p><button class="btn" id="lg" style="display:none">Entrar con Google</button></div>
