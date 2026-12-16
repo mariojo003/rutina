@@ -435,10 +435,10 @@ function sheet(iso){
  exAll().forEach(function(e){nm[e.k]=e.n;});
  Object.keys(S.hist).forEach(function(k){(S.hist[k]||[]).forEach(function(h){if(h.d!==iso)return;var id=k.split('-')[0];if(!g[id]){g[id]=[];ids.push(id);}g[id].push({n:nm[k]||'Ejercicio antiguo',s:h.s||[]});});});
  if(!ids.length)body='<p class="meta">No hay sesión guardada este día.</p>';
- ids.forEach(function(id){var r=R.filter(function(x){return x.id===id;})[0];body+='<div class="sh-d"><span>'+(r?r.t:id)+'</span><button class="mini" data-mv="'+id+'" data-mvd="'+iso+'">Cambiar fecha</button></div>'+(MV&&MV.id===id&&MV.d===iso?'<div class="mvb"><label class="meta" for="mvd">Nueva fecha de esta sesión</label><input type="date" id="mvd" value="'+iso+'" max="'+isoLocal(new Date())+'"><div class="meta" style="color:#e5484d">'+MVM+'</div><div style="display:flex;gap:8px"><button class="btn sec" data-mvx="1">Cancelar</button><button class="btn" data-mvok="1">Mover</button></div></div>':'');
+ ids.forEach(function(id){var r=R.filter(function(x){return x.id===id;})[0];body+='<div class="sh-d"><span>'+(r?r.t:id)+'</span></div>';
   g[id].forEach(function(x){var st=x.s.filter(function(q){return q.k||q.r;});ex++;sr+=st.length;st.forEach(function(q){tn+=num(q.k)*num(q.r);});
    body+='<div class="sh-ex"><div class="sh-n">'+esc(x.n)+'</div><div class="sh-s">'+st.map(function(q){return '<span class="sp'+(q.f?' f':'')+'">'+(q.k||'–')+' × '+(q.r||'–')+(q.f?' · fallo':'')+'</span>';}).join('')+'</div></div>';});});
- return '<div id="sh"><div class="shb" data-close="1"></div><div class="shc"><div class="grab"></div><button class="shx" data-close="1" aria-label="Cerrar">✕</button><div class="sh-t">'+cap(DS[dt.getDay()])+' '+(+a[2])+' de '+MN[+a[1]-1]+'</div>'+(S.dl[mon(iso)]?'<div class="sh-dl">Semana de descarga</div>':'')+(ids.length?'<div class="sh-st"><b>'+ex+'</b> ejercicios · <b>'+sr+'</b> series · <b>'+Math.round(tn).toLocaleString('es-ES')+'</b> kg movidos</div>':'')+body+'</div></div>';}
+ return '<div id="sh"><div class="shb" data-close="1"></div><div class="shc"><div class="grab"></div><button class="shx" data-close="1" aria-label="Cerrar">✕</button><div class="sh-t">'+cap(DS[dt.getDay()])+' '+(+a[2])+' de '+MN[+a[1]-1]+'</div>'+(S.dl[mon(iso)]?'<div class="sh-dl">Semana de descarga</div>':'')+(ids.length?'<div class="sh-st"><b>'+ex+'</b> ejercicios · <b>'+sr+'</b> series · <b>'+Math.round(tn).toLocaleString('es-ES')+'</b> kg movidos</div>':'')+(ids.length?'<div style="margin:10px 0 4px"><button class="mini" data-mv="1" data-mvd="'+iso+'">Cambiar fecha de este día</button></div>'+(MV&&MV.d===iso?'<div class="mvb"><label class="meta" for="mvd">Nueva fecha para todo este día</label><input type="date" id="mvd" value="'+iso+'" max="'+isoLocal(new Date())+'"><div class="meta" style="color:#e5484d">'+MVM+'</div><div style="display:flex;gap:8px"><button class="btn sec" data-mvx="1">Cancelar</button><button class="btn" data-mvok="1">Mover día</button></div></div>':''):'')+body+'</div></div>';}
 function cal(){
  var t=new Date();if(!CM)CM=[t.getFullYear(),t.getMonth()];
  var y=CM[0],m=CM[1],att={},cnt=0,c='';
@@ -482,18 +482,21 @@ function renderWeeks(){buildLinks();
    if(pe)return '<button class="wr2 warn" data-go="'+r.id+'"><b>'+DN[r.id]+'</b><span>'+foc+'</span><i>Series apuntadas sin guardar. Toca para ir y terminar la sesión</i></button>';
    return '<div class="wr2"><b>'+DN[r.id]+'</b><span>'+foc+'</span><i>'+(r.id==='extra'?'Sin sesión (opcional)':'Sin sesión guardada')+'</i></div>';}).join('');}
  $('wkr').innerHTML=h+(SW?sheet(SW):'');}
-function doMove(clear){var nd=$('mvd').value,od=MV.d,id=MV.id,td=isoLocal(new Date());
+function doMove(clear){var nd=$('mvd').value,od=MV.d,td=isoLocal(new Date());
  if(!nd||nd>td){MVM='Elige una fecha válida (no futura).';return;}
  if(nd===od){MV=null;MVM='';return;}
- var pre=id+'-',keys=Object.keys(S.hist).filter(function(k){return k.indexOf(pre)===0;});
- if(keys.some(function(k){return S.hist[k].some(function(x){return x.d===nd;});})){MVM='Ya hay una sesión de '+DN[id]+' el '+fmtES(nd)+'. Cámbiala o bórrala antes, para no mezclar datos.';return;}
- var moved=[],ws=weekStart();keys.forEach(function(k){var hit=false;S.hist[k].forEach(function(x){if(x.d===od){x.d=nd;hit=true;}});if(hit){S.hist[k].sort(byD);moved.push(k);}});
- regroupLast(moved);setDates(id);
- if(nd>=ws)S.wk[id]=1;else if(od>=ws&&!keys.some(function(k){return S.hist[k].some(function(x){return x.d>=ws;});}))delete S.wk[id];
+ var ids={},keys=Object.keys(S.hist).filter(function(k){return (S.hist[k]||[]).some(function(x){return x.d===od;});}),bad=[];
+ keys.forEach(function(k){ids[k.split('-')[0]]=1;});
+ Object.keys(ids).forEach(function(id){var pre=id+'-';if(Object.keys(S.hist).some(function(k){return k.indexOf(pre)===0&&S.hist[k].some(function(x){return x.d===nd;});}))bad.push(DN[id]||id);});
+ if(bad.length){MVM='Ya hay una sesión de '+bad.join(', ')+' el '+fmtES(nd)+'. Cámbiala o bórrala antes, para no mezclar datos.';return;}
+ var ws=weekStart();
+ keys.forEach(function(k){S.hist[k].forEach(function(x){if(x.d===od)x.d=nd;});S.hist[k].sort(byD);});
+ regroupLast(keys);
+ Object.keys(ids).forEach(function(id){setDates(id);var pre=id+'-';if(nd>=ws)S.wk[id]=1;else if(od>=ws&&!Object.keys(S.hist).some(function(k){return k.indexOf(pre)===0&&S.hist[k].some(function(x){return x.d>=ws;});}))delete S.wk[id];});
  MV=null;MVM='';save();clear(nd);}
 function sheetAct(e,clear,again){var t;
  if(e.target.closest('[data-close]')){clear();MV=null;MVM='';again();return true;}
- if(t=e.target.closest('[data-mv]')){MV={id:t.dataset.mv,d:t.dataset.mvd};MVM='';again();return true;}
+ if(t=e.target.closest('[data-mv]')){MV={d:t.dataset.mvd};MVM='';again();return true;}
  if(e.target.closest('[data-mvx]')){MV=null;MVM='';again();return true;}
  if(e.target.closest('[data-mvok]')){doMove(clear);again();return true;}
  return false;}
