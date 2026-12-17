@@ -161,6 +161,8 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 .wr2{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:8px;color:var(--text);font-family:inherit}.wr2 b{font-size:16px}.wr2 span{font-size:12px;color:var(--muted)}.wr2 i{font-style:normal;font-size:13px;font-weight:700;color:var(--muted)}.wr2.ok{background:var(--okbg);border-color:var(--ok);cursor:pointer}.wr2.ok i{color:var(--ok)}.wr2.warn{border-color:#eab308;cursor:pointer}.wr2.warn i{color:#eab308}
 .sh-d{display:flex;justify-content:space-between;align-items:center;gap:8px}.sh-d .mini{text-transform:none;letter-spacing:0}
 .mvb{background:var(--bg);border-radius:14px;padding:12px;margin:8px 0}.mvb input{height:44px;text-align:left;padding:0 10px;width:100%;margin:6px 0 8px}
+.lg .mini{flex:none;padding:3px 8px;font-size:11px}.dsd{color:var(--acc);font-weight:700;font-size:11px}
+.so{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:12px 14px;margin:0 0 8px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--text);font-size:15px;font-family:inherit;cursor:pointer}.so b{font-weight:700;color:var(--muted)}.so.on2{border-color:var(--acc)}
 </style>
 </head>
 <body class="home">
@@ -196,9 +198,9 @@ var R=[
 {id:'extra',tab:'Extra',t:'Día extra: pierna (opcional)',ex:[
 ['Prensa inclinada',3,'8–12','2'],['Aperturas sentado',3,'12–15','1–2'],['Curl isquiotibiales tumbado',3,'10–15','1–2'],['Gemelos en prensa',3,'10–15','1–2']]}
 ];
-var KEY='rutina_v1',S={draft:{},last:{},dates:{},hist:{},ns:{},cx:{},hide:{},purge:{},dl:{},rn:{},ld:{},ed:null,mig:0};
+var KEY='rutina_v1',S={draft:{},last:{},dates:{},hist:{},ns:{},cx:{},hide:{},purge:{},dl:{},rn:{},ld:{},st:{},ed:null,mig:0};
 try{if(!localStorage.getItem('rutina_reset_2')){localStorage.removeItem(KEY);localStorage.setItem('rutina_reset_2','1');}}catch(e){}
-try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);S.draft=p.draft||{};S.last=p.last||{};S.dates=p.dates||{};S.hist=p.hist||{};S.ns=p.ns||{};S.cx=p.cx||{};S.hide=p.hide||{};S.purge=p.purge||{};S.dl=p.dl||{};S.rn=p.rn||{};S.ld=p.ld||{};S.ed=p.ed||null;S.mig=p.mig||0;S.wk=p.wk||null;}}catch(e){}
+try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);S.draft=p.draft||{};S.last=p.last||{};S.dates=p.dates||{};S.hist=p.hist||{};S.ns=p.ns||{};S.cx=p.cx||{};S.hide=p.hide||{};S.purge=p.purge||{};S.dl=p.dl||{};S.rn=p.rn||{};S.ld=p.ld||{};S.st=p.st||{};S.ed=p.ed||null;S.mig=p.mig||0;S.wk=p.wk||null;}}catch(e){}
 if(!S.wk){S.wk={};R.forEach(function(x){if(doneThisWeek(x.id))S.wk[x.id]=1;});}
 migrate();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}try{window.cloudSave&&window.cloudSave();}catch(e){}}
@@ -383,7 +385,7 @@ fin.onclick=function(){
 };
 function rearm(){armed=false;clearTimeout(tm);fin.classList.remove('arm');fin.textContent='Terminar sesión';}
 $('gen').onclick=function(){var t=JSON.stringify(S);$('bk').value=t;var m=$('msg');m.textContent='Texto generado. Cópialo y guárdalo.';try{navigator.clipboard.writeText(t).then(function(){m.textContent='Copiado al portapapeles.';},function(){});}catch(e){}};
-$('rest').onclick=function(){var m=$('msg');try{var p=JSON.parse($('bk').value);S={draft:p.draft||{},last:p.last||{},dates:p.dates||{},hist:p.hist||{},wk:p.wk||{},ns:p.ns||{},cx:p.cx||{},hide:p.hide||{},purge:p.purge||{},dl:p.dl||{},rn:p.rn||{},ld:p.ld||{},mig:p.mig||0};migrate();save();render();m.textContent='Datos restaurados.';}catch(e){m.textContent='El texto no es válido. Pégalo completo.';}};
+$('rest').onclick=function(){var m=$('msg');try{var p=JSON.parse($('bk').value);S={draft:p.draft||{},last:p.last||{},dates:p.dates||{},hist:p.hist||{},wk:p.wk||{},ns:p.ns||{},cx:p.cx||{},hide:p.hide||{},purge:p.purge||{},dl:p.dl||{},rn:p.rn||{},ld:p.ld||{},st:p.st||{},mig:p.mig||0};migrate();save();render();m.textContent='Datos restaurados.';}catch(e){m.textContent='El texto no es válido. Pégalo completo.';}};
 var clr=$('clr'),clA=false,clT;
 function clR(){clA=false;clearTimeout(clT);clr.classList.remove('arm');clr.style.background='';clr.style.color='';clr.textContent='Vaciar lo escrito';}
 clr.onclick=function(){if(!clA){clA=true;clr.style.background='#d92d20';clr.style.color='#fff';clr.textContent='¿Seguro? Toca otra vez para vaciar';clT=setTimeout(clR,4000);return;}if(S.ed&&S.ed.id===cur){if(S.ed.d>=weekStart())S.wk[cur]=1;S.ed=null;}delete S.draft[cur];save();clR();render();window.scrollTo(0,0);};
@@ -408,7 +410,7 @@ function dn(d){var a=d.split('-');return Math.round(Date.UTC(+a[0],+a[1]-1,+a[2]
 function dm(d){var a=d.split('-');return a[2]+'/'+a[1];}
 function exAll(){var o=[];R.forEach(function(d){exs(d).forEach(function(e,i){o.push({k:d.id+'-'+i,n:e[0],g:e[4]?(e[5]||''):(MG[e[6]||e[0]]||'')});});});return o;}
 function exList(){var all=exAll(),by={},seen={};all.forEach(function(e){by[e.k]=e;});return all.filter(function(e){var gk=grpOf(e.k),f=gk[0];if(seen[f])return false;seen[f]=1;var g=e.g;gk.forEach(function(k){if(!g&&by[k]&&by[k].g)g=by[k].g;});e.g=g;return true;});}
-function sess(k){return H(k).filter(function(h){return !S.dl[mon(h.d)];}).map(function(h){var b=0;(h.s||[]).forEach(function(x){var r=num(x.r),w=num(x.k);if(w>0&&r>0)b=Math.max(b,r===1?w:w*(1+r/30));});return {d:h.d,v:b};}).filter(function(x){return x.v>0;}).sort(function(a,b){return a.d<b.d?-1:1;});}
+function sess(k){var sd=(S.st||{})[grpOf(k)[0]],a=H(k).filter(function(h){return !S.dl[mon(h.d)];}),f=sd?a.filter(function(h){return h.d>=sd;}):a;if(!f.length)f=a;return f.map(function(h){var b=0;(h.s||[]).forEach(function(x){var r=num(x.r),w=num(x.k);if(w>0&&r>0)b=Math.max(b,r===1?w:w*(1+r/30));});return {d:h.d,v:b};}).filter(function(x){return x.v>0;}).sort(function(a,b){return a.d<b.d?-1:1;});}
 function bchart(ls,gi){
  var W=340,H=210,L=14,RR=14,T=24,B=34,n=ls.length,ys=ls.map(function(l){return l.pc==null?0:l.pc;}),
  mn=Math.min(0,Math.min.apply(0,ys)),mx=Math.max(0,Math.max.apply(0,ys));
@@ -433,8 +435,12 @@ function verdict(pr,t){
  if(lo)return up?['Sube con pocas series: podrías añadir alguna','#22c55e']:['Pocas series y sin subir: prueba a añadir volumen','#eab308'];
  return up?['Sube, pero con mucho volumen: cuida el descanso','#22c55e']:['Mucho volumen y sin subir: puede faltar recuperación','#ef4444'];}
 var per='all';
-var SD=null,CM=null,MN=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+var ST=null,SD=null,CM=null,MN=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 function z2(n){return ('0'+n).slice(-2);}
+function stSheet(k){var nm='',cur=(S.st||{})[k]||'';exAll().forEach(function(e){if(e.k===k)nm=e.n;});
+ var rows=H(k).map(function(x){var best=0,bs='';(x.s||[]).forEach(function(q){var r=num(q.r),w=num(q.k),v=w>0&&r>0?(r===1?w:w*(1+r/30)):0;if(v>best){best=v;bs=(q.k||'–')+' × '+(q.r||'–');}});return '<button class="so'+(cur===x.d?' on2':'')+'" data-sv="'+x.d+'"><span>'+fE(x.d)+(S.dl[mon(x.d)]?' · descarga':'')+'</span><b>'+(bs||'–')+(cur===x.d?' ✓':'')+'</b></button>';}).join('');
+ return '<div id="sh"><div class="shb" data-close="1"></div><div class="shc"><div class="grab"></div><button class="shx" data-close="1" aria-label="Cerrar">✕</button><div class="sh-t">Empezar a contar desde</div><div class="sh-st"><b>'+esc(nm)+'</b></div><p class="meta" style="margin:8px 0">Elige la primera sesión en la que ya estabas en tu peso real. Las anteriores no se borran: siguen en el historial, el calendario y Semanas; solo dejan de usarse como punto de partida.</p><button class="so'+(!cur?' on2':'')+'" data-sv="none"><span>Desde la primera sesión</span><b>'+(!cur?'✓':'')+'</b></button>'+rows+'</div></div>';}
+function fE(iso){var a=iso.split('-');return a[2]+'/'+a[1]+'/'+a[0];}
 function sheet(iso){
  var nm={},g={},ids=[],a=iso.split('-'),dt=new Date(+a[0],+a[1]-1,+a[2]),DS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'],ex=0,sr=0,tn=0,body='';
  exAll().forEach(function(e){nm[e.k]=e.n;});
@@ -459,14 +465,14 @@ window.renderProg=function(){buildLinks();
  function trend(g){var ps=[];all.filter(function(e){return e.g===g;}).forEach(function(e){var p=sess(e.k).filter(function(x){return dn(x.d)>=lim;});if(p.length>1)ps.push((p[p.length-1].v/p[0].v-1)*100);});return ps.length?ps.reduce(function(a,b){return a+b;},0)/ps.length:null;}
  $('pgr').innerHTML=cal()+GO.map(function(g,gi){
   var c=wk[g]||[0,0,0,0,0],pr=(c[1]+c[2]+c[3]+c[4])/4,t=trend(g),v=verdict(pr,t),
-  ls=all.filter(function(e){return e.g===g;}).map(function(e,i){var p=sess(e.k),pp=per==='28'?p.filter(function(x){return dn(x.d)>=lim;}):p;return {n:e.n,c:LC[i%LC.length],p:p,pc:pp.length>1?(pp[pp.length-1].v/pp[0].v-1)*100:null};}).filter(function(l){return l.p.length;}),
+  ls=all.filter(function(e){return e.g===g;}).map(function(e,i){var p=sess(e.k),pp=per==='28'?p.filter(function(x){return dn(x.d)>=lim;}):p;return {n:e.n,k:e.k,c:LC[i%LC.length],p:p,pc:pp.length>1?(pp[pp.length-1].v/pp[0].v-1)*100:null};}).filter(function(l){return l.p.length;}),
   h='<section class="card"><h2><span class="grp g-'+g+'">'+GN[g]+'</span></h2><div class="meta">Esta semana: '+c[0]+' series · media 4 semanas anteriores: '+f1(pr)+'</div><div class="vd"><i style="background:'+v[1]+'"></i><span>'+v[0]+(t!=null?' ('+sg(t)+' en 4 semanas)':'')+'</span></div>';
   if(!ls.length)return h+'<p class="meta">Todavía no hay sesiones normales de este grupo (las semanas de descarga no cuentan).</p></section>';
   h+=bchart(ls,gi);
-  h+=ls.map(function(l,i){var z=l.p[l.p.length-1].v;return '<div class="lg" data-i="'+i+'"><i style="background:'+l.c+'"></i><span>'+(i+1)+'. '+esc(l.n)+'</span><b>'+f1(z)+' kg · '+(l.pc!=null?sg(l.pc):(l.p.length>1?'sin datos':'1 sesión'))+'</b></div>';}).join('');
-  return h+'</section>';}).join('')+(SD?sheet(SD):'');};
+  h+=ls.map(function(l,i){var z=l.p[l.p.length-1].v;return '<div class="lg" data-i="'+i+'"><i style="background:'+l.c+'"></i><span>'+(i+1)+'. '+esc(l.n)+((S.st||{})[l.k]?' <small class="dsd">desde '+dm(S.st[l.k])+'</small>':'')+'</span><b>'+f1(z)+' kg · '+(l.pc!=null?sg(l.pc):(l.p.length>1?'sin datos':'1 sesión'))+'</b><button class="mini" data-sk="'+l.k+'" aria-label="Empezar a contar desde">Inicio</button></div>';}).join('');
+  return h+'</section>';}).join('')+(SD?sheet(SD):'')+(ST?stSheet(ST):'');};
 $('seg').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;per=b.dataset.p;this.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b);});window.renderProg();});
-$('pgr').addEventListener('click',function(e){if(sheetAct(e,function(v){SD=v||null;},window.renderProg))return;var cl=e.target.closest('[data-close]');if(cl){SD=null;window.renderProg();return;}var dd=e.target.closest('[data-dd]');if(dd){SD=SD===dd.dataset.dd?null:dd.dataset.dd;window.renderProg();return;}var cb=e.target.closest('[data-cm]');if(cb){var nd=new Date(CM[0],CM[1]+(+cb.dataset.cm),1);CM=[nd.getFullYear(),nd.getMonth()];window.renderProg();return;}var c=e.target.closest('.card');if(!c)return;var t=e.target.closest('[data-i]'),i=t?t.dataset.i:'';
+$('pgr').addEventListener('click',function(e){if(sheetAct(e,function(v){SD=v||null;ST=null;},window.renderProg))return;var sk=e.target.closest('[data-sk]');if(sk){ST=sk.dataset.sk;window.renderProg();return;}var sv=e.target.closest('[data-sv]');if(sv&&ST){if(sv.dataset.sv==='none')delete S.st[ST];else S.st[ST]=sv.dataset.sv;ST=null;save();window.renderProg();return;}var cl=e.target.closest('[data-close]');if(cl){SD=null;window.renderProg();return;}var dd=e.target.closest('[data-dd]');if(dd){SD=SD===dd.dataset.dd?null:dd.dataset.dd;window.renderProg();return;}var cb=e.target.closest('[data-cm]');if(cb){var nd=new Date(CM[0],CM[1]+(+cb.dataset.cm),1);CM=[nd.getFullYear(),nd.getMonth()];window.renderProg();return;}var c=e.target.closest('.card');if(!c)return;var t=e.target.closest('[data-i]'),i=t?t.dataset.i:'';
  if(!i||c.dataset.sel===i){delete c.dataset.sel;c.querySelectorAll('.ln.on,.lg.on').forEach(function(x){x.classList.remove('on');});return;}
  c.dataset.sel=i;c.querySelectorAll('[data-i]').forEach(function(x){x.classList.toggle('on',x.dataset.i===i);});});
 var SW=null,WK=null,MV=null,MVM='';
@@ -528,7 +534,7 @@ const $=id=>document.getElementById(id),prev={};
 let uid=null,ready=false,touched=false,tmr=null,slow=null;
 const st=t=>{$('cl').textContent=t;};
 const hide=()=>$('ov').classList.add('off');
-function apply(c){const n={draft:{},last:{},dates:{},hist:{},ns:{},cx:{},hide:{},purge:{},dl:{},rn:{},ld:{},wk:{},mig:0};Object.assign(n,c.main);n.hist=c.hist;window.S=n;try{localStorage.setItem(KEY,JSON.stringify(n));}catch(e){}render();if(document.body.classList.contains('prog'))window.renderProg();}
+function apply(c){const n={draft:{},last:{},dates:{},hist:{},ns:{},cx:{},hide:{},purge:{},dl:{},rn:{},ld:{},st:{},wk:{},mig:0};Object.assign(n,c.main);n.hist=c.hist;window.S=n;try{localStorage.setItem(KEY,JSON.stringify(n));}catch(e){}render();if(document.body.classList.contains('prog'))window.renderProg();}
 async function readCloud(cache){
  const md=doc(db,'users',uid,'d','main'),hc=collection(db,'users',uid,'h');
  const m=cache?await getDocFromCache(md).catch(()=>null):await getDoc(md);
@@ -538,7 +544,7 @@ async function readCloud(cache){
  prev.main=m.data().j;return {main:JSON.parse(m.data().j),hist};}
 async function push(){
  if(!uid||!ready)return;const S=window.S,jobs=[];
- const main=JSON.stringify({draft:S.draft,last:S.last,dates:S.dates,wk:S.wk,ns:S.ns,cx:S.cx,hide:S.hide,purge:S.purge,dl:S.dl,rn:S.rn,ld:S.ld,mig:S.mig});
+ const main=JSON.stringify({draft:S.draft,last:S.last,dates:S.dates,wk:S.wk,ns:S.ns,cx:S.cx,hide:S.hide,purge:S.purge,dl:S.dl,rn:S.rn,ld:S.ld,st:S.st,mig:S.mig});
  if(prev.main!==main){prev.main=main;jobs.push(setDoc(doc(db,'users',uid,'d','main'),{j:main}));}
  Object.keys(S.hist).forEach(k=>{const j=JSON.stringify(S.hist[k]);if(prev['h:'+k]!==j){prev['h:'+k]=j;jobs.push(setDoc(doc(db,'users',uid,'h',k),{j:j}));}});
  Object.keys(prev).forEach(p=>{if(p.indexOf('h:')===0&&!(p.slice(2) in S.hist)){delete prev[p];jobs.push(deleteDoc(doc(db,'users',uid,'h',p.slice(2))));}});
